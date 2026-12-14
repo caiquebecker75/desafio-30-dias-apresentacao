@@ -221,7 +221,7 @@ const MARINHO = ["#00020f", "#00082f", "#003a9a"], KV = ["#004b99", "#0079cf", "
 /* 1 · capa */
 cena({ id: "capa", titulo: "Abertura", tom: "escuro", creme: [...MARINHO, .9, .75], musica: "abertura", fone: FORA,
   fala: "Boa tarde. Hoje a gente não veio mostrar um projeto. Veio mostrar um aplicativo pronto para usar. Clique em Começar para ligar o som.",
-  async entra(f) { potePor(".pote-capa").por(ZERO); $(".pote-capa").classList.remove("acende"); await ms(60, f); $(".pote-capa").classList.add("acende"); await new Promise(() => {}); } });
+  async entra() { await new Promise(() => {}); } });
 
 /* 2 · a pergunta */
 let pulo = null; const beat = (t, f) => new Promise((ok, no) => { const i = setTimeout(() => fim(), t); const fim = () => { clearTimeout(i); pulo = null; f.vivo ? ok() : no(PAROU); }; pulo = fim; });
