@@ -108,7 +108,7 @@ canvas.pote{position:absolute;aspect-ratio:200/236;-webkit-mask:linear-gradient(
 /* 3 pote */
 .gigante{position:absolute;left:-200px;right:-200px;top:400px;translate:0 -50%;text-align:center;font-weight:900;font-style:italic;letter-spacing:-.06em;line-height:1;white-space:nowrap;opacity:0;transform:translateX(160px) skewX(-4deg)}
 .gigante.entra{opacity:1;transform:none;transition:opacity .5s,transform 2.400s var(--sai)}
-.pote-grande{width:600px;left:500px;top:150px;filter:drop-shadow(0 40px 50px rgb(0 30 90/.4))}
+.pote-grande{width:600px;left:500px;top:150px}
 .legenda-pote{position:absolute;left:90px;bottom:80px;display:flex;align-items:center;gap:20px;opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s}.legenda-pote.on{opacity:1;transform:none;transition:opacity .6s .2s,transform .8s var(--sai) .2s}
 .legenda-pote img{height:78px}.legenda-pote b,.legenda-pote em{display:block}.legenda-pote b{font-size:30px;font-weight:800;letter-spacing:-.02em}.legenda-pote em{font-size:22px;font-weight:500;max-width:330px;line-height:1.25}
 .pote-fim{position:absolute;left:80px;width:440px;top:280px;font-size:80px}
