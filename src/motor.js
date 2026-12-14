@@ -31,7 +31,7 @@ class Corpo {
   ir(p, s = 1.5, e = suave) { this.de = { ...this.p }; this.ate = { ...FORA, f: 1, m: 1, ...p }; this.t0 = performance.now(); this.dur = s * 1000; this.e = e; if (!s) this.p = { ...this.ate }; return zzz(s * 1000); }
   passo(t) {
     const q = this.dur ? lim((t - this.t0) / this.dur) : 1, k = this.e(q); for (const c in this.p) this.p[c] = this.de[c] + (this.ate[c] - this.de[c]) * k;
-    const p = this.p, f = p.f, o = t / 1000, v = p.y < 1150 && p.y > -1150 && Math.abs(p.x) < 1500; this.el.style.visibility = v ? "" : "hidden"; if (!v) return;
+    const p = this.p, f = p.f, o = t / 1000, v = p.y < 1150 && p.y > -1150 && Math.abs(p.x) < 1500; this.el.style.visibility = v ? "visible" : "hidden"; if (!v) return;
     const rx = p.rx + (Math.sin(o * .7) * .7 - mouse.y * 3 * p.m) * (f ? 1 : 0), ry = p.ry + (Math.sin(o * .53 + 1) * 1.1 + mouse.x * 4 * p.m) * (f ? 1 : 0);
     this.el.style.transform = `translate3d(${p.x.toFixed(2)}px,${(p.y + Math.sin(o * .9) * 5 * f).toFixed(2)}px,${p.z.toFixed(2)}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) rotateZ(${p.rz.toFixed(3)}deg) scale(${p.s.toFixed(4)})`;
     this.el.style.setProperty("--luz", (50 + ry * 1.6 - p.rz).toFixed(1) + "%");
@@ -72,8 +72,10 @@ const app = {
   async espera(o, f = ficha, max = 12000) { const t = performance.now(); for (;;) { confere(f); let e = null; try { e = typeof o === "function" ? o() : this.$(o); } catch { /* ainda abrindo */ } if (e) return e; if (performance.now() - t > max) throw new Error("não achei " + o); await zzz(50); } },
   /** Zera o app: banco e sessão da cabine, nunca os da demonstração pública. */
   async abre(limpo = true) {
-    if (limpo) { for (const k in this.mem) delete this.mem[k]; this.mem.voz = "0"; this.mem.visitante = "palco"; this.q.contentWindow.location.replace("about:blank"); await zzz(40); /* banco novo a cada começo: duas abas abertas nunca travam uma à outra */ try { indexedDB.deleteDatabase(window.__palco.banco + "desafio30-demo"); } catch { /* ainda não existia */ } window.__palco.banco = "palco-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + "-"; }
-    const h = limpo ? "" : this.win.location.hash; try { this.win.__velho = 1; } catch { /* vazio */ } this.q.contentWindow.location.replace("app/index.html?v=" + VERSAO + (limpo ? "" : "&r=" + Date.now()) + h); this.sujo = false;
+    if (limpo) { for (const k in this.mem) delete this.mem[k]; this.mem.voz = "0"; this.mem.visitante = "palco"; /* banco novo a cada começo: duas abas abertas nunca travam uma à outra */ try { indexedDB.deleteDatabase(window.__palco.banco + "desafio30-demo"); } catch { /* ainda não existia */ } window.__palco.banco = "palco-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + "-"; }
+    const h = limpo ? "" : this.win.location.hash; try { this.win.__velho = 1; } catch { /* vazio */ } const vez = (this.vez = (this.vez ?? 0) + 1), vai = () => this.q.contentWindow.location.replace("app/index.html?v=" + VERSAO + "&r=" + Date.now() + h); vai(); this.sujo = false;
+    /* se o navegador não trocou de página, tenta de novo */
+    for (let i = 0; i < 3; i++) { await zzz(3500); if (this.vez !== vez) return; let ok = false; try { ok = !this.win.__velho && /app\/index/.test(this.win.location.pathname); } catch { /* trocando */ } if (ok) return; vai(); }
   },
   async naCapa(f) { if (this.$(".capa")) return; if (!this.$(".abrindo")) this.abre(); await this.espera(".capa", f, 25000); },
   async dentro(f) { const x = await this.espera(() => this.$(".capa .botao.vidro") ?? this.$("main.tela"), f, 25000); if (x.matches("button")) { x.click(); await this.espera("main.tela", f, 25000); } },

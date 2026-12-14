@@ -127,7 +127,7 @@ cena({ id: "gondola", titulo: "Gôndola e lojas on-line", tom: "claro", creme: [
   }, sai() { $$(".grupo").forEach((g) => g.classList.remove("on", "foi")); $(".gon-m").classList.remove("on"); } });
 
 /* 12 · painel */
-const painel = { q: $("#painel"), get d() { return this.q.contentDocument; }, async abre(f) { this.q.contentWindow.location.replace("app/painel.html?r=" + Date.now()); await app.espera(() => this.d?.querySelector(".funil"), f, 20000); } };
+const painel = { q: $("#painel"), get d() { return this.q.contentDocument; }, async abre(f) { const vai = () => this.q.contentWindow.location.replace("app/painel.html?r=" + Date.now()); vai(); setTimeout(() => { if (f.vivo && !/painel/.test(this.q.contentWindow.location.pathname)) vai(); }, 3500); await app.espera(() => this.d?.querySelector(".funil"), f, 20000); } };
 const RECADO = "Hoje tem degustação no parque, às 10h. Quem vem?";
 cena({ id: "painel", titulo: "O painel de vocês", tom: "escuro", creme: ["#000416", "#00103f", "#0041a8", .6, .55], musica: "trilha", fone: FORA, note: { x: 0, y: 70, rx: 0, s: .98, m: .6, pe: { y: 120, s: .72 } }, fica: 3000,
   fala: "Tudo o que vocês viram é comandado por aqui: resultados, eventos, receitas, lojas e moderação. Olhem o que acontece quando a marca publica um recado.",

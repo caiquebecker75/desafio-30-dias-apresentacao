@@ -31,7 +31,7 @@ h1,h2{font-weight:850;letter-spacing:-.045em;line-height:.96;text-wrap:balance}
 .camada.on .d4{transition-delay:.7s}.camada.on .d5{transition-delay:.95s}.camada.on .d6{transition-delay:1.3s}
 
 /* ---------- o iPhone ---------- */
-.obj{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform}
+.obj{visibility:hidden;position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform}
 #fone{width:417px;height:876px;margin:-438px 0 0 -208.500px;pointer-events:auto}
 .borda,.fone-frente,.fone-costas{position:absolute;inset:0;border-radius:68px}
 .borda{background:linear-gradient(90deg,#5d6b86,#c6d2e6 9%,#76859f 24%,#4c5a75 50%,#8695af 78%,#d5e0f0 92%,#56637d);box-shadow:inset 0 0 0 1px rgb(255 255 255/.16)}
