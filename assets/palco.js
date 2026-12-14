@@ -140,7 +140,7 @@ const app = {
   async espera(o, f = ficha, max = 12000) { const t = performance.now(); for (;;) { confere(f); let e = null; try { e = typeof o === "function" ? o() : this.$(o); } catch { /* ainda abrindo */ } if (e) return e; if (performance.now() - t > max) throw new Error("não achei " + o); await zzz(50); } },
   /** Zera o app: banco e sessão da cabine, nunca os da demonstração pública. */
   async abre(limpo = true) {
-    if (limpo) { for (const k in this.mem) delete this.mem[k]; this.mem.voz = "0"; this.mem.visitante = "palco"; this.q.contentWindow.location.replace("about:blank"); await zzz(40); await new Promise((ok) => { const p = indexedDB.deleteDatabase("palco-desafio30-demo"); p.onsuccess = p.onerror = p.onblocked = ok; setTimeout(ok, 600); }); }
+    if (limpo) { for (const k in this.mem) delete this.mem[k]; this.mem.voz = "0"; this.mem.visitante = "palco"; this.q.contentWindow.location.replace("about:blank"); await zzz(40); /* banco novo a cada começo: duas abas abertas nunca travam uma à outra */ try { indexedDB.deleteDatabase(window.__palco.banco + "desafio30-demo"); } catch { /* ainda não existia */ } window.__palco.banco = "palco-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7) + "-"; }
     const h = limpo ? "" : this.win.location.hash; try { this.win.__velho = 1; } catch { /* vazio */ } this.q.contentWindow.location.replace("app/index.html?v=" + VERSAO + (limpo ? "" : "&r=" + Date.now()) + h); this.sujo = false;
   },
   async naCapa(f) { if (this.$(".capa")) return; if (!this.$(".abrindo")) this.abre(); await this.espera(".capa", f, 25000); },
@@ -158,7 +158,7 @@ const app = {
 const dedo = { e: $("#dedo"), vai(x, y, t) { this.e.style.transitionDuration = t + "ms"; this.e.style.transform = `translate(${x}px,${y}px)`; this.e.classList.add("on"); }, aperta() { this.e.classList.add("ap"); }, solta() { this.e.classList.remove("ap"); }, some() { this.e.classList.remove("on", "ap"); } };
 /* a barra de cima do celular fica branca sobre fundo escuro, como no aparelho */
 setInterval(() => { const a = app, s = $(".status"); let claro = true; try { claro = a.$(".pagina .pagina-topo,.pagina") ? !!a.$(".pagina:last-of-type .perfil-capa") : a.$(".treino") ? !a.$(".treino.antes") : a.$(".folha") ? true : !a.$("main.tela-comunidade,main.tela-voce,.passos"); } catch { /* abrindo */ } s.classList.toggle("tinta", !claro); }, 220);
-window.__palco = { mem: app.mem, ponto: () => app.gps(), tecla, mexeu, tocou() { if (ficha.vivo && atual > 3) { ficha.vivo = false; dedo.some(); for (const p of partes[cenas[atual].id]) p.classList.add("on"); } } };
+window.__palco = { banco: "palco-", mem: app.mem, ponto: () => app.gps(), tecla, mexeu, tocou() { if (ficha.vivo && atual > 3) { ficha.vivo = false; dedo.some(); for (const p of partes[cenas[atual].id]) p.classList.add("on"); } } };
 
 /* ---------- controles ---------- */
 let some = 0; function mexeu() { html.classList.add("mexeu"); clearTimeout(some); some = setTimeout(() => html.classList.remove("mexeu"), 2200); }
@@ -405,6 +405,8 @@ cena({ id: "final", titulo: "Só mais uma coisa", tom: "escuro", creme: ["#00000
 /* Partida */
 medir(); $("#sumario ol").innerHTML = cenas.map((c, i) => `<li><button data-i="${i}"><b>${i + 1}</b>${c.titulo}</button></li>`).join("");
 $("#sumario ol").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) { ACAO.fecha(); ir(+b.dataset.i); } });
+/* limpa bancos de aberturas antigas (mais de um dia) */
+try { indexedDB.databases?.().then((l) => l.forEach(({ name: n }) => { const t = +(/^palco-(\d+)-/.exec(n)?.[1] ?? 0); if (/^palco-/.test(n) && Date.now() - t > 864e5) indexedDB.deleteDatabase(n); })).catch(() => {}); } catch { /* sem suporte */ }
 som.adianta(); app.abre(); const n0 = cenas.findIndex((c) => "#" + c.id === location.hash); document.fonts.ready.then(() => ir(Math.max(0, n0)));
 fetch("versao.txt?t=" + Date.now(), { cache: "no-store" }).then((r) => r.ok ? r.text() : "").then((v) => { v = v.trim(); const q = new URLSearchParams(location.search); if (v && v !== VERSAO && q.get("v") !== v) { q.set("v", v); location.replace(location.pathname + "?" + q + location.hash); } }).catch(() => {});
 

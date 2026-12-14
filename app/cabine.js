@@ -5,7 +5,7 @@
   var guarda = function (m) { return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; }, clear: function () { for (var k in m) delete m[k]; }, key: function (i) { return Object.keys(m)[i] || null; }, get length() { return Object.keys(m).length; } }; };
   var por = function (n, v) { Object.defineProperty(window, n, { value: v, configurable: true }); };
   por("localStorage", guarda(P.mem)); por("sessionStorage", guarda({ origem: "{}" }));
-  var abre = IDBFactory.prototype.open; IDBFactory.prototype.open = function (n, v) { return abre.call(this, "palco-" + n, v); };
+  var abre = IDBFactory.prototype.open; IDBFactory.prototype.open = function (n, v) { return abre.call(this, P.banco + n, v); };
   try { navigator.vibrate = function () { return true; }; } catch (e) {}
   Object.defineProperty(navigator, "serviceWorker", { configurable: true, value: { register: function () { return Promise.resolve({}); }, ready: new Promise(function () {}), addEventListener: function () {} } });
   var real = Date.now.bind(Date), soma = 0, vel = 1, ult = real();
