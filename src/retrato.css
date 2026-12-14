@@ -1,0 +1,18 @@
+/* Celular em pé: o palco vira 900 por 1600. */
+.pe .canto{bottom:70px}.pe .canto.esq{left:60px;height:44px}.pe .canto.dir{right:60px;height:34px}
+.pe .marca-centro{left:250px;width:400px;top:110px}.pe .pote-capa{width:480px;left:210px;top:350px}.pe .capa .halo{top:40%}.pe .capa-t{top:960px;font-size:170px;white-space:normal;left:60px;right:60px}.pe .capa-s{top:1300px;font-size:38px}.pe .capa-b{top:1372px}.pe .bt{font-size:30px;padding:22px 38px}
+.pe .dita,.pe .dita[data-b="3"]{font-size:132px;left:60px;right:60px}
+.pe .gigante{top:480px}.pe .pote-grande{width:760px;left:70px;top:470px}.pe .legenda-pote{left:70px;bottom:120px}.pe .legenda-pote img{height:120px}.pe .legenda-pote b{font-size:46px}.pe .legenda-pote em{font-size:34px;max-width:600px}.pe .pote-fim{left:70px;width:760px;top:120px;font-size:100px}
+.pe .nome-esq,.pe .nome-dir{font-size:170px;left:0;right:0;text-align:center}.pe .nome-esq{top:140px;transform:translateY(300px)}.pe .nome-dir{top:300px;transform:translateY(300px)}.pe .rodape-t{left:80px;right:80px;width:auto;top:1490px;text-align:center;font-size:32px}
+.pe .hoje-t{left:60px;top:80px;width:780px;font-size:92px}.pe .hoje-p{left:640px;top:280px;display:none}.pe .habitos{left:60px;right:60px;top:290px;grid-template-columns:repeat(4,1fr);gap:0}.pe .habitos li{flex-direction:column;font-size:24px;gap:8px;position:relative}.pe .habitos svg{position:absolute;right:40px;top:-6px}
+.pe .treino-t{left:60px;top:70px;width:780px;font-size:88px}.pe .km{left:56px;top:270px;bottom:auto}.pe .km strong{font-size:230px}.pe .km-d{left:auto;right:60px;top:330px;bottom:auto;flex-direction:column;gap:18px}.pe .osm{bottom:22px;left:60px;font-size:16px}
+.pe .com-t{left:60px;top:80px;width:780px;font-size:112px}.pe .chuva-m{left:0;right:-300px}.pe .chuva{left:-60px;top:600px;width:1100px}
+.pe .ev-t{left:60px;top:70px;width:780px;font-size:100px}.pe .bilhete3{left:120px;top:1060px;width:660px}
+.pe .rec-t{top:90px;left:50px;right:50px;font-size:100px}
+.pe .ic-t{top:130px;font-size:118px;left:50px;right:50px}.pe .ic-caixa{left:190px;top:480px;width:520px;height:520px}.pe .ic-quando{top:1080px;font-size:56px}.pe .ic-aviso{left:80px;width:740px;top:1190px}.pe .ic-aviso p{font-size:29px}.pe .ic-aviso span{width:84px}.pe .ic-dias{bottom:130px}
+.pe .gon-t{left:60px;top:64px;width:780px;font-size:96px}.pe .vitrine{left:0;width:900px;top:-112px;height:900px}.pe .grupo{transform:scale(.72);transform-origin:50% 100%}.pe .gon-m{left:60px;bottom:auto;top:725px}.pe .vitrine>i{top:800px}
+.pe .pai-t{top:120px;font-size:96px;left:60px;right:60px}.pe .pai-2{top:120px;font-size:96px;left:60px;right:60px}.pe .pai-2 b{display:block}.pe .voa{display:none}
+.pe .tudo-t h2{width:800px;font-size:140px}.pe .parede{left:-700px;top:-300px}
+.pe .trinta{left:60px;right:60px;top:520px;grid-template-columns:repeat(5,1fr);gap:18px 34px}.pe .maio-t{font-size:136px;white-space:normal;top:130px;left:50px;right:50px}.pe .maio-t[data-b="2"]{font-size:108px}
+.pe .sus,.pe .sus[data-b="1"]{font-size:104px;left:50px;right:50px}.pe .sus:not([data-b="1"]){top:1290px}.pe .pote-final{width:600px;left:150px;top:446px}.pe .conta{top:800px;font-size:900px}.pe .mira{width:780px;height:1200px;margin:-600px -390px}.pe .mira.perto{width:740px;height:820px;margin:-410px -370px}
+.pe .qr{left:200px;top:470px}.pe .fim-t{left:60px;right:60px;width:auto;top:1030px;text-align:center}.pe .fim-t h2{font-size:100px}.pe .fim-t p{font-size:32px;margin:20px 0}.pe .fim-t a{font-size:30px;padding:22px 42px}.pe .fim-t small{font-size:20px}.pe .fim-m{bottom:60px}.pe .canto.dir.fim-m{left:auto;right:60px}.pe .canto.esq.fim-m{left:60px}

@@ -1,0 +1,94 @@
+<!-- Cada cena tem duas camadas: .tras fica atrás do iPhone e .frente passa na frente dele. -->
+<template data-cena="capa"><div class="tras">
+  <i class="halo"></i><canvas class="pote pote-capa"></canvas>
+</div><div class="frente">
+  <img class="marca-centro s" src="assets/marca/assinatura.png" alt="Escolhas que te fazem bem">
+  <h1 class="capa-t" data-pal>Desafio 30 Dias</h1>
+  <p class="capa-s s d5">Conheça o aplicativo</p>
+  <div class="capa-b s d6"><button class="bt cheio" data-a="comecar">Começar</button><button class="bt" data-a="assistir">Assistir como filme</button></div>
+  <img class="canto esq s d6" src="assets/marca/iogurteria.png" alt="a iogurteria Nestlé"><img class="canto dir s d6" src="assets/marca/75lab-branco.svg" alt="75 LAB">
+</div></template>
+
+<template data-cena="frase"><div class="tras"></div><div class="frente">
+  <h2 class="dita" data-b="1" data-pal>Começar é fácil.</h2>
+  <h2 class="dita" data-b="2" data-pal>Difícil é continuar amanhã.</h2>
+  <h2 class="dita" data-b="3" data-pal>E se o dia coubesse em um pote?</h2>
+</div></template>
+
+<template data-cena="pote"><div class="tras">
+  <p class="gigante"></p><canvas class="pote pote-grande"></canvas>
+</div><div class="frente">
+  <p class="legenda-pote"><img alt=""><span><b></b><em></em></span></p>
+  <h2 class="pote-fim" data-pal>Quatro hábitos por dia. | Um pote por dia.</h2>
+</div></template>
+
+<template data-cena="fone"><div class="tras">
+  <i class="facho a"></i><i class="facho b"></i>
+  <p class="nome-esq">Desafio</p><p class="nome-dir">30 Dias</p>
+</div><div class="frente"><p class="rodape-t s">O aplicativo que acompanha a pessoa do primeiro ao último pote.</p></div></template>
+
+<template data-cena="hoje"><div class="tras"></div><div class="frente">
+  <h2 class="hoje-t" data-pal>Cada hábito enche uma camada.</h2>
+  <p class="hoje-p s d4"><strong id="pts">0</strong>pontos hoje</p>
+  <ul class="habitos"></ul>
+</div></template>
+
+<template data-cena="treino"><div class="tras"></div><div class="frente">
+  <h2 class="treino-t" data-pal>O celular mede o caminho.</h2>
+  <p class="km"><strong>0,00</strong><span>quilômetros</span></p>
+  <dl class="km-d s d5"><div><dt>Tempo</dt><dd data-k="tempo">00:00</dd></div><div><dt>Ritmo por km</dt><dd data-k="ritmo">0'00"</dd></div></dl>
+  <small class="osm">Trilha de 6 km do Parque Ibirapuera. Mapa © colaboradores do OpenStreetMap</small>
+</div></template>
+
+<template data-cena="comunidade"><div class="tras"><div class="chuva-m"><div class="chuva"></div></div></div><div class="frente">
+  <h2 class="com-t" data-pal>Ninguém enche o pote sozinho.</h2>
+</div></template>
+
+<template data-cena="eventos"><div class="tras"></div><div class="frente">
+  <h2 class="ev-t" data-pal>Eventos no mapa, com lugar garantido.</h2>
+  <div class="bilhete3"><div><small></small><strong></strong><span></span></div><div><em>Sua vaga está garantida</em><i></i></div></div>
+</div></template>
+
+<template data-cena="receitas"><div class="tras"><div class="roda"></div></div><div class="frente">
+  <h2 class="rec-t" data-pal>Uma receita por dia, com foto e vídeo.</h2>
+</div></template>
+
+<template data-cena="icone"><div class="tras"></div><div class="frente">
+  <h2 class="ic-t" data-pal>O ícone sente a sua falta.</h2>
+  <div class="ic-caixa"><div class="ic-grande"></div></div>
+  <p class="ic-quando"></p>
+  <div class="ic-aviso"><span></span><p><b>30 Dias</b><em></em></p></div>
+  <ol class="ic-dias"></ol>
+</div></template>
+
+<template data-cena="gondola"><div class="tras"><div class="vitrine"></div></div><div class="frente">
+  <h2 class="gon-t" data-pal>Do hábito para a gôndola.</h2>
+  <p class="gon-m"></p>
+</div></template>
+
+<template data-cena="painel"><div class="tras"></div><div class="frente">
+  <h2 class="pai-t" data-pal>Vocês comandam tudo por aqui.</h2>
+  <p class="pai-2">Publicou no painel. <b>Apareceu no app.</b></p><i class="voa"></i>
+</div></template>
+
+<template data-cena="tudo"><div class="tras"><div class="parede"></div></div><div class="frente">
+  <div class="tudo-t"><h2 data-pal>Tudo isso em um app só.</h2><p class="s d5">Feito para iPhone e Android.</p></div>
+</div></template>
+
+<template data-cena="maio"><div class="tras"><ol class="trinta"></ol></div><div class="frente">
+  <h2 class="maio-t" data-b="1" data-pal>30 dias. 30 potes.</h2>
+  <h2 class="maio-t" data-b="2" data-pal>Chega em maio de 2027.</h2>
+</div></template>
+
+<template data-cena="final"><div class="tras">
+  <i class="halo"></i><p class="conta"></p><canvas class="pote pote-final"></canvas>
+</div><div class="frente">
+  <p class="sus" data-b="1" data-pal>Só mais uma coisa.</p>
+  <p class="sus" data-b="2" data-pal>Maio está longe?</p>
+  <p class="sus" data-b="3" data-pal>Pegue o seu celular.</p>
+  <p class="sus" data-b="4" data-pal>Abra a câmera.</p>
+  <i class="mira"><b></b><b></b><b></b><b></b></i>
+  <div class="fim-t"><h2 data-pal>Ele já está na sua mão.</h2><p>Aponte a câmera, abra o link e use o app agora.</p><a href="https://projetos.75lab.com.br/desafio-30-dias-dpa/" target="_blank" rel="noopener">Abrir aqui</a><small>Demonstração com pessoas e números fictícios.</small></div>
+  <a class="qr" href="https://projetos.75lab.com.br/desafio-30-dias-dpa/" target="_blank" rel="noopener" aria-label="Abrir o aplicativo"></a>
+  <img class="canto esq fim-m" src="assets/marca/iogurteria.png" alt="a iogurteria Nestlé"><img class="canto dir fim-m" src="assets/marca/75lab-branco.svg" alt="75 LAB">
+</div></template>
