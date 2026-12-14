@@ -28,7 +28,7 @@ for (let i = 0; i < 12; i++) { const l = document.createElement("i"); l.classNam
 const FORA = { x: 0, y: 1250, z: 0, rx: 18, ry: 0, rz: 0, s: .9, f: 0, m: 0 };
 class Corpo {
   constructor(el, p) { this.el = el; this.p = { ...FORA, ...p }; this.de = this.p; this.ate = this.p; this.t0 = 0; this.dur = 0; this.e = suave; }
-  ir(p, s = 1.5, e = suave) { this.de = { ...this.p }; this.ate = { ...FORA, f: 1, m: 1, ...p }; this.t0 = performance.now(); this.dur = s * 1000; this.e = e; if (!s) this.p = { ...this.ate }; return zzz(s * 1000); }
+  ir(p, s = 1.5, e = suave) { this.de = { ...this.p }; this.ate = { ...FORA, rx: 0, f: 1, m: 1, ...p }; this.t0 = performance.now(); this.dur = s * 1000; this.e = e; if (!s) this.p = { ...this.ate }; return zzz(s * 1000); }
   passo(t) {
     const q = this.dur ? lim((t - this.t0) / this.dur) : 1, k = this.e(q); for (const c in this.p) this.p[c] = this.de[c] + (this.ate[c] - this.de[c]) * k;
     const p = this.p, f = p.f, o = t / 1000, v = p.y < 1150 && p.y > -1150 && Math.abs(p.x) < 1500; this.el.style.visibility = v ? "visible" : "hidden"; if (!v) return;
@@ -44,7 +44,7 @@ const pose = (p, s = 1.5, e) => corpoFone.ir(doJeito(p) ?? FORA, s, e), poseNote
 
 /* ---------- laço único ---------- */
 const lacos = new Set();
-(function quadro(t) { requestAnimationFrame(quadro); if (document.hidden) return; mouse.x += (mouse.ax - mouse.x) * .06; mouse.y += (mouse.ay - mouse.y) * .06; creme.passo(t); corpoFone.passo(t); corpoNote.passo(t); for (const f of lacos) f(t); })(performance.now());
+(function quadro(t) { requestAnimationFrame(quadro); if (document.hidden) return; mouse.x += (mouse.ax - mouse.x) * .06; mouse.y += (mouse.ay - mouse.y) * .06; creme.passo(t); corpoFone.passo(t); corpoNote.passo(t); window.Aparelhos?.quadro(); for (const f of lacos) f(t); })(performance.now());
 
 /* ---------- cenas ---------- */
 const cenas = []; let atual = -1, ficha = { vivo: false }, filme = false;
@@ -103,8 +103,12 @@ const ACAO = {
   cheia() { const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen ?? d.webkitExitFullscreen).call(d); else (html.requestFullscreen ?? html.webkitRequestFullscreen)?.call(html)?.catch?.(() => {}); },
   async comecar() { await som.liga(); ACAO.filme(false); ir(1); }, async assistir() { await som.liga(); ACAO.filme(true); ir(1); },
 };
+/* volume da música: arrastar na barra, ou teclas + e - */
+const volume = { e: $("#vol input"), mostra() { this.e.value = som.nivel; this.e.style.setProperty("--v", som.nivel + "%"); $("#vol output").textContent = som.nivel; }, muda(v) { som.liga(); som.ajusta(v); if (som.nivel && !som.ligado) ACAO.som(); this.mostra(); } };
+volume.mostra(); volume.e.addEventListener("input", () => { volume.muda(+volume.e.value); mexeu(); }); volume.e.addEventListener("pointerup", () => volume.e.blur());
 function tecla(e) {
-  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key;
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key; if (e.target === volume.e && /^(Arrow|Home|End|Page)/.test(k)) return;
+  if (/^[+=]$/.test(k)) { volume.muda(som.nivel + 10); mexeu(); return; } if (/^[-_]$/.test(k)) { volume.muda(som.nivel - 10); mexeu(); return; }
   if (["ArrowRight", "PageDown", " ", "Enter", "ArrowDown"].includes(k)) { if ((k === "Enter" || k === " ") && e.target?.closest?.("button,a")) return; e.preventDefault(); som.liga(); avanca(); }
   else if (["ArrowLeft", "PageUp", "ArrowUp", "Backspace"].includes(k)) { e.preventDefault(); ir(atual - 1); }
   else if (k === "Home") ir(0); else if (k === "End") ir(cenas.length - 1); else if (k === "Escape") ACAO.fecha();
@@ -113,5 +117,5 @@ function tecla(e) {
 addEventListener("keydown", tecla);
 addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) { som.liga(); ACAO[b.dataset.a](); } else if (!e.target.closest("#sumario")) ACAO.fecha(); });
 addEventListener("pointermove", (e) => { mexeu(); if (e.pointerType === "mouse") { mouse.ax = e.clientX / innerWidth * 2 - 1; mouse.ay = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-let x0 = null; addEventListener("touchstart", (e) => { x0 = [e.touches[0].clientX, e.touches[0].clientY]; mexeu(); }, { passive: true });
+let x0 = null; addEventListener("touchstart", (e) => { x0 = e.target.closest?.("#barra,#sumario") ? null : [e.touches[0].clientX, e.touches[0].clientY]; mexeu(); }, { passive: true });
 addEventListener("touchend", (e) => { if (!x0) return; const dx = e.changedTouches[0].clientX - x0[0], dy = e.changedTouches[0].clientY - x0[1]; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { som.liga(); dx < 0 ? avanca() : ir(atual - 1); } }, { passive: true });

@@ -1,6 +1,7 @@
-/* Som: nada toca antes do primeiro clique. Tecla S liga e desliga. */
+/* Som: nada toca antes do primeiro clique. Tecla S liga e desliga; + e - mudam só o volume da música. */
 const som = (() => {
-  let cx = null, geral = null, musica = null, ligado = true; const b = {}, N = ["abertura", "trilha", "suspense", "gota1", "gota2", "gota3", "gota4", "voo", "toque", "certo", "aviso"];
+  let cx = null, geral = null, trilho = null, musica = null, ligado = true, nivel = 70; try { nivel = Math.min(100, Math.max(0, +(localStorage.getItem("palco-musica") ?? 70))) || 0; } catch { /* sem armazenamento */ }
+  const forca = () => (nivel / 70) ** 1.7; const b = {}, N = ["abertura", "trilha", "suspense", "gota1", "gota2", "gota3", "gota4", "voo", "toque", "certo", "aviso"];
   const baixa = {};
   const pega = (n) => baixa[n] ??= fetch("assets/som/" + n + ".m4a?v=" + VERSAO).then((r) => r.arrayBuffer()).catch(() => null);
   const pronto = async (n) => { if (b[n]) return b[n]; const a = await pega(n); if (!a || !cx) return null; return b[n] ??= await cx.decodeAudioData(a.slice(0)).catch(() => null); };
@@ -11,10 +12,12 @@ const som = (() => {
     async liga() {
       if (cx) { cx.resume(); return; }
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-      cx = new A(); geral = cx.createGain(); geral.gain.value = ligado ? 1 : 0; const c = cx.createDynamicsCompressor(); c.threshold.value = -10; c.ratio.value = 4; geral.connect(c); c.connect(cx.destination); cx.resume();
+      cx = new A(); geral = cx.createGain(); geral.gain.value = ligado ? 1 : 0; trilho = cx.createGain(); trilho.gain.value = forca(); trilho.connect(geral); const c = cx.createDynamicsCompressor(); c.threshold.value = -10; c.ratio.value = 4; geral.connect(c); c.connect(cx.destination); cx.resume();
       for (const n of N) if (!/abertura|trilha|suspense/.test(n)) pronto(n);
     },
-    get ligado() { return ligado; },
+    get ligado() { return ligado; }, get nivel() { return nivel; },
+    /** Volume da música, de 0 a 100. Os efeitos não mudam. 70 é o volume de origem. */
+    ajusta(v) { nivel = Math.min(100, Math.max(0, Math.round(v))); try { localStorage.setItem("palco-musica", nivel); } catch { /* sem armazenamento */ } if (trilho) trilho.gain.setTargetAtTime(forca(), cx.currentTime, .05); },
     troca() { ligado = !ligado; if (geral) geral.gain.setTargetAtTime(ligado ? 1 : 0, cx.currentTime, .08); return ligado; },
     toca(n, v = 1) { if (!cx || !b[n]) return; const s = cx.createBufferSource(), g = cx.createGain(); s.buffer = b[n]; g.gain.value = v; s.connect(g); g.connect(geral); s.start(); },
     /** Troca a música com passagem suave. desde: segundo em que ela entra. */
@@ -23,7 +26,7 @@ const som = (() => {
       const eu = ++vez, t0 = cx.currentTime, x = n ? await pronto(n) : null; if (eu !== vez) return;
       if (musica) { const m = musica; m.g.gain.cancelScheduledValues(0); m.g.gain.setTargetAtTime(0, cx.currentTime, fade / 3); setTimeout(() => { try { m.s.stop(); } catch { /* já parou */ } }, fade * 1500); musica = null; }
       if (!x) return; const s = cx.createBufferSource(), g = cx.createGain(), i = comeco(x); s.buffer = x; s.loop = repete; s.loopStart = i; s.loopEnd = x.duration;
-      g.gain.value = 0; g.gain.setTargetAtTime(vol, cx.currentTime, repete ? fade / 3 : .02); s.connect(g); g.connect(geral); s.start(0, i + desde + (repete ? 0 : cx.currentTime - t0)); musica = { n, s, g };
+      g.gain.value = 0; g.gain.setTargetAtTime(vol, cx.currentTime, repete ? fade / 3 : .02); s.connect(g); g.connect(trilho); s.start(0, i + desde + (repete ? 0 : cx.currentTime - t0)); musica = { n, s, g };
     },
     volume(v, t = .5) { if (musica) musica.g.gain.setTargetAtTime(v, cx.currentTime, t); },
   };
@@ -96,7 +99,7 @@ for (let i = 0; i < 12; i++) { const l = document.createElement("i"); l.classNam
 const FORA = { x: 0, y: 1250, z: 0, rx: 18, ry: 0, rz: 0, s: .9, f: 0, m: 0 };
 class Corpo {
   constructor(el, p) { this.el = el; this.p = { ...FORA, ...p }; this.de = this.p; this.ate = this.p; this.t0 = 0; this.dur = 0; this.e = suave; }
-  ir(p, s = 1.5, e = suave) { this.de = { ...this.p }; this.ate = { ...FORA, f: 1, m: 1, ...p }; this.t0 = performance.now(); this.dur = s * 1000; this.e = e; if (!s) this.p = { ...this.ate }; return zzz(s * 1000); }
+  ir(p, s = 1.5, e = suave) { this.de = { ...this.p }; this.ate = { ...FORA, rx: 0, f: 1, m: 1, ...p }; this.t0 = performance.now(); this.dur = s * 1000; this.e = e; if (!s) this.p = { ...this.ate }; return zzz(s * 1000); }
   passo(t) {
     const q = this.dur ? lim((t - this.t0) / this.dur) : 1, k = this.e(q); for (const c in this.p) this.p[c] = this.de[c] + (this.ate[c] - this.de[c]) * k;
     const p = this.p, f = p.f, o = t / 1000, v = p.y < 1150 && p.y > -1150 && Math.abs(p.x) < 1500; this.el.style.visibility = v ? "visible" : "hidden"; if (!v) return;
@@ -112,7 +115,7 @@ const pose = (p, s = 1.5, e) => corpoFone.ir(doJeito(p) ?? FORA, s, e), poseNote
 
 /* ---------- laço único ---------- */
 const lacos = new Set();
-(function quadro(t) { requestAnimationFrame(quadro); if (document.hidden) return; mouse.x += (mouse.ax - mouse.x) * .06; mouse.y += (mouse.ay - mouse.y) * .06; creme.passo(t); corpoFone.passo(t); corpoNote.passo(t); for (const f of lacos) f(t); })(performance.now());
+(function quadro(t) { requestAnimationFrame(quadro); if (document.hidden) return; mouse.x += (mouse.ax - mouse.x) * .06; mouse.y += (mouse.ay - mouse.y) * .06; creme.passo(t); corpoFone.passo(t); corpoNote.passo(t); window.Aparelhos?.quadro(); for (const f of lacos) f(t); })(performance.now());
 
 /* ---------- cenas ---------- */
 const cenas = []; let atual = -1, ficha = { vivo: false }, filme = false;
@@ -171,8 +174,12 @@ const ACAO = {
   cheia() { const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen ?? d.webkitExitFullscreen).call(d); else (html.requestFullscreen ?? html.webkitRequestFullscreen)?.call(html)?.catch?.(() => {}); },
   async comecar() { await som.liga(); ACAO.filme(false); ir(1); }, async assistir() { await som.liga(); ACAO.filme(true); ir(1); },
 };
+/* volume da música: arrastar na barra, ou teclas + e - */
+const volume = { e: $("#vol input"), mostra() { this.e.value = som.nivel; this.e.style.setProperty("--v", som.nivel + "%"); $("#vol output").textContent = som.nivel; }, muda(v) { som.liga(); som.ajusta(v); if (som.nivel && !som.ligado) ACAO.som(); this.mostra(); } };
+volume.mostra(); volume.e.addEventListener("input", () => { volume.muda(+volume.e.value); mexeu(); }); volume.e.addEventListener("pointerup", () => volume.e.blur());
 function tecla(e) {
-  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key;
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key; if (e.target === volume.e && /^(Arrow|Home|End|Page)/.test(k)) return;
+  if (/^[+=]$/.test(k)) { volume.muda(som.nivel + 10); mexeu(); return; } if (/^[-_]$/.test(k)) { volume.muda(som.nivel - 10); mexeu(); return; }
   if (["ArrowRight", "PageDown", " ", "Enter", "ArrowDown"].includes(k)) { if ((k === "Enter" || k === " ") && e.target?.closest?.("button,a")) return; e.preventDefault(); som.liga(); avanca(); }
   else if (["ArrowLeft", "PageUp", "ArrowUp", "Backspace"].includes(k)) { e.preventDefault(); ir(atual - 1); }
   else if (k === "Home") ir(0); else if (k === "End") ir(cenas.length - 1); else if (k === "Escape") ACAO.fecha();
@@ -181,7 +188,7 @@ function tecla(e) {
 addEventListener("keydown", tecla);
 addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) { som.liga(); ACAO[b.dataset.a](); } else if (!e.target.closest("#sumario")) ACAO.fecha(); });
 addEventListener("pointermove", (e) => { mexeu(); if (e.pointerType === "mouse") { mouse.ax = e.clientX / innerWidth * 2 - 1; mouse.ay = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-let x0 = null; addEventListener("touchstart", (e) => { x0 = [e.touches[0].clientX, e.touches[0].clientY]; mexeu(); }, { passive: true });
+let x0 = null; addEventListener("touchstart", (e) => { x0 = e.target.closest?.("#barra,#sumario") ? null : [e.touches[0].clientX, e.touches[0].clientY]; mexeu(); }, { passive: true });
 addEventListener("touchend", (e) => { if (!x0) return; const dx = e.changedTouches[0].clientX - x0[0], dy = e.changedTouches[0].clientY - x0[1]; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { som.liga(); dx < 0 ? avanca() : ir(atual - 1); } }, { passive: true });
 
 /* Mapa em perspectiva do Parque Ibirapuera, desenhado aqui com dados do OpenStreetMap. Não depende de internet. */
@@ -220,21 +227,21 @@ const MARINHO = ["#00020f", "#00082f", "#003a9a"], KV = ["#004b99", "#0079cf", "
 
 /* 1 · capa */
 cena({ id: "capa", titulo: "Abertura", tom: "escuro", creme: [...MARINHO, .9, .75], musica: "abertura", fone: FORA,
-  fala: "Boa tarde. Hoje a gente não veio mostrar um projeto. Veio mostrar um aplicativo pronto para usar. Clique em Começar para ligar o som.",
+  fala: "Boa tarde. Hoje a gente não veio mostrar um projeto. Veio mostrar um aplicativo pronto para usar. Clique em Começar para ligar o som. O volume da música fica na barra de baixo, ou nas teclas mais e menos.",
   async entra() { await new Promise(() => {}); } });
 
 /* 2 · a pergunta */
 let pulo = null; const beat = (t, f) => new Promise((ok, no) => { const i = setTimeout(() => fim(), t); const fim = () => { clearTimeout(i); pulo = null; f.vivo ? ok() : no(PAROU); }; pulo = fim; });
 cena({ id: "frase", titulo: "A pergunta", tom: "escuro", creme: ["#00020f", "#000312", "#000a30", .3, .9], musica: "abertura", fone: FORA, fica: 500,
-  fala: "Todo mundo já começou alguma coisa numa segunda-feira. O difícil é a terça. A gente partiu daí.",
+  fala: "Você já começou alguma coisa numa segunda-feira. O difícil é a terça. A gente partiu daí.",
   avanca() { if (!pulo || $('.dita[data-b="3"]').classList.contains("on")) return false; pulo(); return true; },
   async entra(f) { batida(1); await beat(2700, f); batida(2); await beat(3000, f); batida(3); await beat(3300, f); }, sai() { batidaZera("frase"); } });
 const batidaZera = (id) => { for (const p of partes[id]) for (const e of $$("[data-b]", p)) e.classList.remove("on", "foi"); };
 
 /* 3 · o pote */
-const HAB = [["proteina", "Movimento", "Vinte minutos do seu jeito", 285], ["zero", "Sem açúcar", "Uma troca por dia", 292], ["probiotico", "Água", "Copo a copo, até a sua meta", 560], ["natural", "Receita", "Algo feito em casa com iogurte natural", 400]];
+const HAB = [["proteina", "Movimento", "Vinte minutos do seu jeito", 285], ["zero", "Sem açúcar", "Uma troca sua por dia", 292], ["probiotico", "Água", "Copo a copo, até a sua meta", 560], ["natural", "Receita", "Algo que você faz em casa com iogurte natural", 400]];
 cena({ id: "pote", titulo: "Um pote por dia", tom: "escuro", creme: [...KV, .75, .25], musica: "trilha", fone: FORA, espera: 250, fica: 2600,
-  fala: "A ideia cabe em um objeto que a marca já tem: o pote. São quatro hábitos, um para cada iogurte da linha. Cada hábito feito enche uma camada.",
+  fala: "A ideia cabe em um objeto que a marca já tem: o pote. São quatro hábitos, um para cada iogurte da linha. Cada hábito que você faz enche uma camada.",
   async entra(f) {
     const g = $(".gigante"), l = $(".legenda-pote"), p = potePor(".pote-grande"), n = { ...ZERO }; p.por(n); $(".pote-fim").classList.remove("on"); g.classList.remove("recua"); await ms(700, f);
     for (const [i, [k, nome, frase, t]] of HAB.entries()) {
@@ -250,14 +257,14 @@ cena({ id: "fone", titulo: "O aplicativo", tom: "escuro", creme: ["#00020f", "#0
   fala: "E esse pote agora vive aqui dentro. O que vocês vão ver na tela não é vídeo. É o aplicativo funcionando, ao vivo.",
   async entra(f) {
     const ap = $(".apagada"); ap.classList.add("on"); const capa = app.naCapa(f).catch(() => {}); await ms(200, f);
-    await Promise.all([pose({ x: 0, y: 8, ry: 0, s: .95, m: 1, pe: { y: 150, s: 1.12 } }, 4.2, (x) => 1 - (1 - x) ** 3), ms(3000, f).then(() => capa).then(() => { confere(f); ap.classList.remove("on"); som.toca("certo", .7); for (const p of partes.fone) p.classList.add("aceso"); })]); await ms(1600, f);
+    await Promise.all([pose({ x: 0, y: 8, ry: 0, s: .95, m: 1, pe: { y: 205, s: 1.1 } }, 4.2, (x) => 1 - (1 - x) ** 3), ms(3000, f).then(() => capa).then(() => { confere(f); ap.classList.remove("on"); som.toca("certo", .7); for (const p of partes.fone) p.classList.add("aceso"); })]); await ms(1600, f);
   }, sai() { $(".apagada").classList.remove("on"); for (const p of partes.fone) p.classList.remove("aceso"); } });
 
 /* 5 · o dia */
 $(".habitos").innerHTML = ["zero", "natural", "proteina", "probiotico"].map((k) => `<li data-k="${k}" style="--c:${INFO[k].cor}"><img src="assets/marca/pilar-${k}.png" alt=""><span>${{ zero: "Troca sem açúcar", natural: "Receita", proteina: "Movimento", probiotico: "Água" }[k]}</span><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></li>`).join("");
 const HOJE = { x: 0, y: 14, s: .97, pe: { y: 245, s: 1.1 } };
 cena({ id: "hoje", titulo: "Um dia no app", tom: "claro", creme: [...LEITE, .2, .1], musica: "trilha", fone: HOJE, fica: 2600,
-  fala: "Essa é a Marina, no dia 12. Ela trocou a sobremesa, fez uma receita, treinou e bebeu água. O pote encheu. É simples assim, todo dia.",
+  fala: "Imagine que hoje é o seu dia 12. Você troca a sobremesa, faz uma receita, treina e bebe água. O seu pote encheu. É simples assim, todo dia.",
   async entra(f) {
     const feito = (k) => { const l = $(`.habitos [data-k="${k}"]`); if (l.classList.contains("ok")) return; l.classList.add("ok"); som.toca("certo", .4); }; $$(".habitos li").forEach((l) => l.classList.remove("ok")); $("#pts").textContent = "0";
     const olho = setInterval(() => { if (!f.vivo && atual !== 4) return clearInterval(olho); const x = app.$(".dia-pontos strong")?.textContent; if (x) $("#pts").textContent = x; }, 120);
@@ -272,7 +279,7 @@ cena({ id: "hoje", titulo: "Um dia no app", tom: "claro", creme: [...LEITE, .2, 
 
 /* 6 · o treino */
 cena({ id: "treino", titulo: "Treino com GPS", tom: "escuro", creme: ["#000416", "#000a30", "#012a6b", .35, .5], musica: "trilha", fone: { x: 455, y: 12, ry: -17, rx: 2, rz: 1.5, s: .97, pe: { x: 0, y: 290, ry: -8, s: 1.02 } }, fica: 2600,
-  fala: "O treino funciona como nos aplicativos de corrida: mede distância, ritmo e tempo com o GPS, e continua medindo com a tela travada. No fim, o movimento vai para o pote.",
+  fala: "Você escolhe o treino e sai. O app mede a sua distância, o seu ritmo e o seu tempo com o GPS, mesmo com a tela travada. No fim, o movimento vai para o seu pote.",
   async entra(f) {
     const E = trilha.est; trilha.recomeca(); E.quer = 1; let t0 = 0; app.gps = () => trilha.latlng(E.s); const V = 2.95;
     const lê = (t) => { if (!f.vivo && atual !== 5) { lacos.delete(lê); return; } if (t0 && f.vivo) E.s = Math.min(trilha.total * .97, V * (app.win.Date.now() - t0) / 1000); const n = app.$(".treino-num strong, .treino-total strong"); if (n && app.$(".treino.indo,.treino.fim")) $(".km strong").textContent = n.textContent; const d = app.$$(".treino-dados p strong"); if (d.length > 1) { $('[data-k="ritmo"]').textContent = d[0].textContent; $('[data-k="tempo"]').textContent = d[1].textContent; } }; $(".km strong").textContent = "0,00"; $('[data-k="tempo"]').textContent = "00:00"; $('[data-k="ritmo"]').textContent = "0'00\""; lacos.add(lê);
@@ -288,7 +295,7 @@ $(".chuva").innerHTML = [0, 1, 2].map((c) => `<div class="col" style="--t:${[46,
 for (const c of $$(".chuva canvas")) { const x = c.getContext("2d"); x.scale(1.5, 1.5); desenharPote(x, { f: [1, 1, 1, 1], vidro: "claro", tampa: { y: 0, giro: 0, texto: "" } }); }
 const coracoes = (n, x, y) => { for (let i = 0; i < n; i++) { const e = document.createElement("i"); e.className = "cora"; e.style.cssText = `left:${x}px;top:${y}px;--x:${(Math.random() - .5) * 320}px;--y:${-260 - Math.random() * 380}px;--g:${(Math.random() - .5) * 80}deg;--e:${.6 + Math.random() * 1.1};--d:${i * 60}ms`; $("#frente").append(e); setTimeout(() => e.remove(), 2800); } };
 cena({ id: "comunidade", titulo: "Comunidade", tom: "claro", creme: ["#ffe3ed", "#ffd0e0", "#f9a9c6", .6, .15], musica: "trilha", fone: { x: -420, y: 12, ry: 16, rx: 2, rz: -1.5, s: .97, pe: { x: 0, y: 290, ry: 8, s: 1.02 } }, fica: 2600,
-  fala: "Aqui está o coração. As pessoas publicam, reagem, formam dupla, entram em turma e cobram umas às outras. Quem some recebe um alô de um amigo, não de uma marca.",
+  fala: "Aqui está o coração. Você publica, reage, forma dupla e entra em uma turma. E, se você sumir, quem chama é um amigo seu, não uma marca.",
   async entra(f) {
     app.sujo = true; await app.em("comunidade/mural", f); await app.espera(".post", f); await ms(900, f); await app.rola(app.$("main.tela"), 700, 2200, f); await ms(300, f);
     const r = app.$$(".post footer button[aria-label^='Amei']").find((b) => { const y = b.getBoundingClientRect().top; return y > 200 && b.getAttribute("aria-pressed") !== "true"; }); if (r) { await app.toca(r, { f }); tam.pe ? coracoes(14, 300, 1100) : coracoes(18, 320, 560); som.toca("aviso", .6); } await ms(1300, f);
@@ -298,7 +305,7 @@ cena({ id: "comunidade", titulo: "Comunidade", tom: "claro", creme: ["#ffe3ed", 
 
 /* 8 · eventos */
 cena({ id: "eventos", titulo: "Eventos no mapa", tom: "escuro", creme: ["#0077d6", "#00a5f7", "#5fe2ff", .6, .15], musica: "trilha", fone: { x: -250, y: 70, rx: 54, rz: -34, ry: 0, s: 1.02, m: 0, pe: { x: -10, y: 260, s: 1.12 } }, fica: 2600,
-  fala: "Degustação, treino aberto, aula. Cada evento aparece no mapa com as vagas. A pessoa garante o lugar em um toque e, no dia, o QR da entrada marca a presença.",
+  fala: "Degustação, treino aberto, aula. Cada evento aparece no mapa com as vagas. Você garante o seu lugar em um toque e, no dia, o QR da entrada marca a sua presença.",
   async entra(f) {
     const P = $("#pinos"), B = $(".bilhete3"); P.innerHTML = ""; B.classList.remove("on"); await app.em("comunidade/eventos", f); await app.espera(".evento", f); await app.espera(() => app.$$(".maplibregl-marker").length > 2, f, 4000).catch((x) => { if (x === PAROU) throw x; }); await ms(500, f);
     let m = app.$$(".maplibregl-marker").map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.bottom, e.textContent.trim()]; }).filter(([x, y]) => x > 20 && x < 373 && y > 250 && y < 600); if (m.length < 3) m = [[270, 360, "14 mai"], [110, 420, "22 mai"], [180, 450, "12 mai"], [250, 490, "16 mai"]];
@@ -313,7 +320,7 @@ cena({ id: "eventos", titulo: "Eventos no mapa", tom: "escuro", creme: ["#0077d6
 const PRATOS = ["morango", "panqueca", "molho", "pepino", "manga", "frango", "bolo", "mamao", "torrada", "picole", "aveia", "abobora", "muffin", "frutas", "torta"];
 $(".roda").innerHTML = PRATOS.map((p, i) => `<img src="${foto(p)}" alt="" style="--a:${i * 24}deg">`).join("");
 cena({ id: "receitas", titulo: "Receitas", tom: "escuro", creme: ["#0a0206", "#1c0a12", "#4a1d2c", .5, .7], musica: "trilha", fone: { x: 0, y: 74, s: .8, pe: { y: 270, s: 1.06 } }, fica: 2600,
-  fala: "Todo dia uma receita nova com iogurte natural, com foto, passo a passo e vídeo do YouTube que toca dentro do app.",
+  fala: "Todo dia você recebe uma receita nova com iogurte natural, com foto, passo a passo e vídeo do YouTube que toca dentro do app.",
   async entra(f) { await app.em("hoje", f); await app.toca(() => app.texto("Ver todas as receitas"), { f }); await ms(900, f); const p = () => app.$$(".pagina-rola").at(-1); await app.rola(p(), 620, 2000, f); const c = app.$$(".pagina button").filter((b) => b.querySelector("img") && /vídeo/i.test(b.textContent) && b.getBoundingClientRect().top > 120); if (c[0]) { await app.toca(c[0], { f }); await ms(1300, f); dedo.some(); await app.rola(p(), 380, 2000, f); await ms(800, f); const v = app.$$(".video").at(-1); if (v) { await app.rola(p(), p().scrollTop + v.getBoundingClientRect().top - 250, 1900, f); const i = v.querySelector(".video-capa i"); if (i) { i.style.transition = "transform .3s"; for (let k = 0; k < 3; k++) { i.style.transform = "scale(1.2)"; await ms(300, f); i.style.transform = ""; await ms(380, f); } } } } } });
 
 /* 10 · o ícone */
@@ -325,14 +332,14 @@ function mostraIcone(i) {
   $$(".ic-dias li").forEach((l, k) => l.classList.toggle("on", k <= i)); html.dataset.tom = /esperando|gelado/.test(h) ? "claro" : "escuro"; creme.cor(c1, c2, c2, h === "gelado" ? .3 : .5, .3); creme.vel = h === "gelado" ? .15 : 1; som.volume(h === "gelado" ? .16 : h === "saudade" ? .35 : .62, .6);
 }
 cena({ id: "icone", titulo: "O ícone que reage", tom: "escuro", creme: ["#0065b4", "#00b4f5", "#00b4f5", .5, .3], musica: "trilha", fone: FORA, fica: 2600,
-  fala: "Esse é o nosso jeito de chamar a pessoa de volta. O ícone na tela do celular muda de humor. Se ela some por três dias, o pote congela. Quando ela volta, ele comemora.",
+  fala: "Esse é o nosso jeito de chamar você de volta. O ícone na tela do seu celular muda de humor. Se você some por três dias, o pote congela. Quando você volta, ele comemora.",
   async entra(f) { await app.em("hoje", f).catch((x) => { if (x === PAROU) throw x; }); const T = [2300, 1900, 1900, 2900, 3000, 3800, 1800]; for (let i = 0; i < ICO.length; i++) { mostraIcone(i); if (i === 6) { som.toca("certo", .9); coracoes(22, tam.w / 2, tam.h / 2); } await ms(T[i], f); } }, sai() { creme.vel = 1; som.volume(.62); $(".ic-aviso").classList.remove("on"); } });
 
 /* 11 · gôndola */
 const GON = [["zero", "Quero sem açúcar", "Nestlé Zero", ["zero-morango-170", "zero-ameixa-1150", "zero-batido-170"], [300, 480, 300]], ["probiotico", "Cuidar da rotina", "Molico", ["molico-morango-850", "molico-ameixa-850", "molico-baunilha-850"], [480, 500, 480]], ["natural", "Vou cozinhar", "Nestlé Natural", ["natural-integral-170", "natural-desnatado-160", "natural-mel-170"], [310, 310, 310]]];
 $(".vitrine").innerHTML = GON.map(([k, , , im, h]) => `<div class="grupo" data-k="${k}">${im.map((n, i) => `<img src="assets/marca/${n}.webp" alt="" style="--i:${i};height:${h[i]}px">`).join("")}</div>`).join("") + "<i></i>";
 cena({ id: "gondola", titulo: "Gôndola e lojas on-line", tom: "claro", creme: ["#ffffff", "#f5faff", "#e3f0fc", .3, .05], musica: "trilha", fone: { x: 480, y: 12, ry: -15, rx: 2, rz: 1.5, s: .97, pe: { x: 0, y: 420, ry: -6, s: .98 } }, fica: 2600,
-  fala: "E aqui o hábito vira venda. O app mostra qual iogurte combina com cada momento e leva direto para o produto na loja on-line, ou para a loja mais perto. Cada clique aparece no painel.",
+  fala: "E aqui o hábito vira venda. O app mostra qual iogurte combina com o seu momento e leva você direto para o produto na loja on-line, ou para a loja mais perto. Cada clique aparece no painel.",
   async entra(f) {
     const G = $$(".grupo"), m = $(".gon-m"), mostra = (i) => { G.forEach((g, k) => { g.classList.toggle("on", k === i); g.classList.toggle("foi", k < i); }); m.classList.remove("on"); void m.offsetWidth; m.innerHTML = `<b>${GON[i][1]}</b>${GON[i][2]}`; m.classList.add("on"); som.toca("gota" + (i + 2), .6); }; mostra(0);
     await app.em("gondola", f); await ms(700, f); for (let i = 0; i < 3; i++) { const k = GON[i][0]; if (i) mostra(i); const b = app.$$(".momento > button").find((x) => x.textContent.includes(GON[i][1])); if (b) { if (b.getAttribute("aria-expanded") !== "true") await app.toca(b, { f }); } await ms(1900, f); }
@@ -342,13 +349,13 @@ cena({ id: "gondola", titulo: "Gôndola e lojas on-line", tom: "claro", creme: [
 /* 12 · painel */
 const painel = { q: $("#painel"), get d() { return this.q.contentDocument; }, async abre(f) { const vai = () => this.q.contentWindow.location.replace("app/painel.html?r=" + Date.now()); vai(); setTimeout(() => { if (f.vivo && !/painel/.test(this.q.contentWindow.location.pathname)) vai(); }, 3500); await app.espera(() => this.d?.querySelector(".funil"), f, 20000); } };
 const RECADO = "Hoje tem degustação no parque, às 10h. Quem vem?";
-cena({ id: "painel", titulo: "O painel de vocês", tom: "escuro", creme: ["#000416", "#00103f", "#0041a8", .6, .55], musica: "trilha", fone: FORA, note: { x: 0, y: 70, rx: 0, s: .98, m: .6, pe: { y: 120, s: .72 } }, fica: 3000,
+cena({ id: "painel", titulo: "O painel de vocês", tom: "escuro", creme: ["#000416", "#00103f", "#0041a8", .6, .55], musica: "trilha", fone: FORA, note: { x: 0, y: 5, rx: -9, s: .78, m: .6, pe: { y: 60, s: .56 } }, fica: 3000,
   fala: "Tudo o que vocês viram é comandado por aqui: resultados, eventos, receitas, lojas e moderação. Olhem o que acontece quando a marca publica um recado.",
   async entra(f) {
     note.classList.remove("aberto"); $(".pai-2").classList.remove("on"); $(".pai-t").classList.remove("vai"); const logado = app.dentro(f); logado.catch(() => {}); $(".voa").classList.remove("on"); const pronto = painel.abre(f); pronto.catch(() => {}); await ms(500, f); note.classList.add("aberto"); await pronto; await ms(900, f); const d = painel.d, W = painel.q.contentWindow, R = d.scrollingElement;
     await app.rola(R, 520, 1800, f); await ms(700, f); await app.rola(R, 1150, 1700, f); await ms(700, f); W.location.hash = "moderacao"; const t = await app.espera(() => [...d.querySelectorAll("label")].find((l) => l.textContent.includes("Mensagem"))?.querySelector("textarea,input"), f); R.scrollTop = 0; await ms(500, f); const y = t.getBoundingClientRect().top; if (y > 420 || y < 60) await app.rola(R, R.scrollTop + y - 260, 900, f);
     await app.escreve(t, RECADO, f, W, 34); await ms(350, f); const b = [...d.querySelectorAll("button")].find((x) => x.textContent.includes("Publicar no mural")); b.style.transform = "scale(.95)"; som.toca("toque"); await ms(160, f); b.style.transform = ""; b.click(); await ms(500, f);
-    await logado; app.sujo = true; app.abre(false); poseNote({ x: -190, y: 70, ry: 12, s: .88, pe: { x: 0, y: -60, s: .62 } }, 1.5); pose({ x: 510, y: 24, ry: -14, z: 120, s: .84, pe: { x: 120, y: 460, ry: -8, s: .78 } }, 1.7); $(".voa").classList.add("on"); $(".pai-t").classList.add("vai"); $(".pai-2").classList.add("on"); som.toca("voo", .6);
+    await logado; app.sujo = true; app.abre(false); poseNote({ x: -225, y: 15, rx: -9, ry: 13, s: .74, pe: { x: 0, y: -140, s: .6 } }, 1.5); pose({ x: 535, y: 62, ry: -14, z: 60, s: .8, pe: { x: 120, y: 460, ry: -8, s: .78 } }, 1.7); $(".voa").classList.add("on"); $(".pai-t").classList.add("vai"); $(".pai-2").classList.add("on"); som.toca("voo", .6);
     await app.em("comunidade/mural", f); const p = await app.espera(() => app.$$(".post").find((x) => x.textContent.includes("degustação no parque, às 10h")), f, 8000); const M = app.$("main.tela"), y2 = p.getBoundingClientRect().top; await app.rola(M, M.scrollTop + y2 - 260, 1100, f); p.style.transition = "box-shadow .4s"; p.style.boxShadow = "0 0 0 4px #26d4ff"; p.style.borderRadius = "22px"; som.toca("aviso", .9); await ms(2400, f); p.style.boxShadow = "";
   }, sai() { note.classList.remove("aberto"); $(".pai-2").classList.remove("on"); $(".pai-t").classList.remove("vai"); $(".voa").classList.remove("on"); } });
 
@@ -359,9 +366,9 @@ cena({ id: "tudo", titulo: "Tudo em um app só", tom: "escuro", creme: [...MARIN
 
 /* 14 · maio */
 $(".trinta").innerHTML = Array.from({ length: 30 }, () => '<li><canvas width="240" height="284"></canvas></li>').join("");
-const trinta = (t, luz = 1) => $$(".trinta canvas").forEach((c, i) => { const k = lim(t * 34 - i, 0, 4) / 4, x = c.getContext("2d"); if (c._k === k) return; c._k = k; x.setTransform(1.2, 0, 0, 1.2, 0, 0); x.clearRect(0, 0, 200, 240); desenharPote(x, { f: [0, 1, 2, 3].map((j) => lim(k * 4 - j)), vidro: "escuro", tampa: k >= 1 ? { y: 0, giro: 0, texto: String(i + 1), rosa: i === 16 } : null }); });
+const trinta = (t, luz = 1) => $$(".trinta canvas").forEach((c, i) => { const k = lim(t * 34 - i, 0, 4) / 4, x = c.getContext("2d"); if (c._k === k) return; c._k = k; x.setTransform(1.2, 0, 0, 1.2, 0, 0); x.clearRect(0, 0, 200, 240); desenharPote(x, { f: [0, 1, 2, 3].map((j) => lim(k * 4 - j)), vidro: "escuro", rascunho: k > 0 && k < 1, tampa: k >= 1 ? { y: 0, giro: 0, texto: String(i + 1), rosa: i === 16 } : null }); });
 cena({ id: "maio", titulo: "Maio de 2027", tom: "claro", creme: [...LEITE, .3, .05], musica: "trilha", fone: FORA, fica: 2400,
-  fala: "São trinta dias, trinta potes, com o Dia do Iogurte no meio. Chega em maio de 2027.",
+  fala: "São os seus trinta dias, os seus trinta potes, com o Dia do Iogurte no meio. Chega em maio de 2027.",
   avanca() { if (!pulo) return false; pulo(); return true; },
   async entra(f) { const L = $$(".trinta li"); L.forEach((l) => l.classList.remove("off")); $$(".trinta canvas").forEach((c) => { c._k = -1; }); batida(1); const t0 = performance.now(), D = 4200; let u = -1; const g = (t) => { const k = (performance.now() - t0) / D; trinta(k); const i = Math.floor(k * 34 / 3); if (f.vivo && i > u && i < 11) { u = i; som.toca("gota" + (1 + i % 4), .35); } if (k > 1.2 || !f.vivo) lacos.delete(g); }; lacos.add(g); await beat(5200, f); batida(2); await beat(3600, f);
     if (f.filme) { for (const i of [...L.keys()].sort(() => Math.random() - .5)) { L[i].classList.add("off"); await ms(34, f); } } }, sai() { batidaZera("maio"); } });

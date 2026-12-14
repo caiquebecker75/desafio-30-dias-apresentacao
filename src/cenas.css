@@ -105,12 +105,12 @@ html[data-cena=icone] .cora:nth-of-type(3n){background:#fff}@keyframes cora{0%{o
 
 /* 13 tudo */
 .parede{position:absolute;left:-300px;top:-700px;width:2200px;height:2300px;display:flex;gap:34px;transform:perspective(2400px) rotateX(34deg) rotateZ(-20deg)}.tudo.on .parede{animation:chega 3s var(--sai) both}@keyframes chega{from{transform:perspective(2400px) translateZ(1100px) rotateX(10deg) rotateZ(-6deg);opacity:0}}
-.fila{flex:1;display:grid;gap:34px;height:max-content;animation:sobe var(--t) linear infinite}.fila:nth-child(2n){animation-direction:reverse}.fila img{width:100%;aspect-ratio:393/852;border-radius:46px;border:7px solid #01061f;background:#01061f;box-shadow:0 30px 50px rgb(0 0 20/.5)}
+.fila{flex:1;display:grid;gap:34px;height:max-content;animation:sobe var(--t) linear infinite}.fila:nth-child(2n){animation-direction:reverse}.fila img{width:100%;aspect-ratio:429/888}
 .tudo-t{position:absolute;inset:-300px -800px;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse 46% 40%,rgb(0 4 28/.97) 30%,rgb(0 4 28/.5) 66%,rgb(0 4 28/.25))}.tudo-t h2{font-size:150px;width:1200px}.tudo-t p{font-size:34px;font-weight:600;margin-top:34px}
 
 /* 14 maio */
 .trinta{position:absolute;left:100px;right:100px;top:330px;display:grid;grid-template-columns:repeat(10,1fr);gap:20px 26px}.trinta canvas{width:100%}.trinta li{opacity:0;transform:translateY(30px);transition:opacity .4s,transform .4s}.maio.on .trinta li{opacity:1;transform:none}.maio.on .trinta li.off{opacity:0;transform:scale(.7);transition:opacity .25s,transform .25s}
-.maio-t{position:absolute;left:100px;right:100px;top:104px;font-size:150px;text-align:center;white-space:nowrap}.maio-t[data-b="2"]{color:var(--azul);font-size:134px}
+.maio-t{position:absolute;left:100px;right:100px;top:116px;font-size:112px;text-align:center;white-space:nowrap}.maio-t[data-b="2"]{color:var(--azul);font-size:92px}
 
 /* 15 final */
 .pote-final{width:470px;left:565px;top:150px;opacity:0;transform:scale(.62);transition:opacity 2.600s,transform 14s cubic-bezier(.2,0,.6,1);filter:brightness(.75)}
